@@ -89,6 +89,8 @@ final class RemoteConfig {
 
     static int integer(Context c, String key, int fallback) { return cached(c).optInt(key, fallback); }
 
+    static boolean flag(Context c, String key) { return cached(c).optBoolean(key, false); }
+
     /** "dark" = ikòn fonse sou ba estati a (pou fon klè); "light" = ikòn blan. */
     static boolean darkStatusIcons(Context c) {
         String v = cached(c).optString("status_icons", "");

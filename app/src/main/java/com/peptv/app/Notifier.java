@@ -47,6 +47,7 @@ final class Notifier {
     }
 
     static void show(Context c, int id, String title, String body, String url) {
+        if (!Prefs.pushOn(c)) return;   // itilizatè a dezaktive notifikasyon yo
         channels(c);
         if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_MAIN) : new Notification.Builder(c);

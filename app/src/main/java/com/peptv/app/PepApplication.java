@@ -45,6 +45,7 @@ public class PepApplication extends Application {
             osOn = true;
             String uid = Prefs.user(c);
             if (!uid.isEmpty()) OneSignal.login(uid);
+            applyPush(c);
         } catch (Throwable t) {
             CrashLog.save(c, t, "onesignal");
         }
@@ -71,6 +72,15 @@ public class PepApplication extends Application {
     static void oneSignalLogout() {
         if (!osOn) return;
         try { OneSignal.logout(); } catch (Throwable ignored) { }
+    }
+
+    /** Toggle notifikasyon: OneSignal sispann voye push sou aparèy sa a lè l dezaktive. */
+    static void applyPush(Context c) {
+        if (!osOn) return;
+        try {
+            if (Prefs.pushOn(c)) OneSignal.getUser().getPushSubscription().optIn();
+            else OneSignal.getUser().getPushSubscription().optOut();
+        } catch (Throwable ignored) { }
     }
 
     static String takePendingOpen() { String p = pendingOpen; pendingOpen = null; return p; }

@@ -38,5 +38,8 @@ final class Prefs {
     /** ID du compte connecté ("" = invité), pour OneSignal. */
     static String user(Context c) { return sp(c).getString("user", ""); }
     static void setUser(Context c, String u) { sp(c).edit().putString("user", u == null ? "" : u).apply(); }
+    /** Notifikasyon aktive (toggle nan paj Kont lan). */
+    static boolean pushOn(Context c) { return sp(c).getBoolean("push_on", true); }
+    static void setPushOn(Context c, boolean on) { sp(c).edit().putBoolean("push_on", on).apply(); }
     private Prefs() {}
 }

@@ -44,6 +44,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
@@ -257,11 +258,15 @@ public class MainActivity extends Activity {
         } else {
             f.setBackgroundColor(bg);
         }
+        // Modèl 5 « Image seule »: sèlman imaj la (pa gen logo, pa gen tèks, pa gen vwal nwa)
+        final boolean plain = style == 5 && RemoteConfig.flag(this, "splash_plain");
         if (style == 5) {
             ImageView ph = new ImageView(this);
             ph.setImageBitmap(photo);
             ph.setScaleType(ImageView.ScaleType.CENTER_CROP);
             f.addView(ph, new FrameLayout.LayoutParams(-1, -1));
+            ph.setScaleX(1.04f); ph.setScaleY(1.04f);
+            if (plain) { ph.animate().scaleX(1f).scaleY(1f).setDuration(1800).setInterpolator(new AccelerateDecelerateInterpolator()).start(); return f; }
             View shade = new View(this);
             shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x00000000, 0x33000000, 0xD9000000}));
             f.addView(shade, new FrameLayout.LayoutParams(-1, -1));
@@ -750,6 +755,32 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() { return BuildConfigHelper.version(MainActivity.this); }
+
+        /** Toggle « Notifications » nan paj Kont lan. */
+        @JavascriptInterface
+        public void setPush(final boolean on) {
+            Prefs.setPushOn(MainActivity.this, on);
+            ui.post(new Runnable() { @Override public void run() { PepApplication.applyPush(getApplicationContext()); if (on) askNotifPermission(); } });
+        }
+
+        @JavascriptInterface
+        public String pushOn() { return Prefs.pushOn(MainActivity.this) ? "1" : "0"; }
+
+        /** Anrejistreman radyo: sove fichye a nan Téléchargements/PepTV (an moso base64). */
+        @JavascriptInterface
+        public String saveStart(String name, String mime) { return FileSaver.start(getApplicationContext(), name, mime); }
+
+        @JavascriptInterface
+        public boolean saveChunk(String id, String b64) { return FileSaver.chunk(id, b64); }
+
+        @JavascriptInterface
+        public String saveEnd(String id) {
+            final String where = FileSaver.end(getApplicationContext(), id);
+            ui.post(new Runnable() { @Override public void run() {
+                Toast.makeText(MainActivity.this, where.isEmpty() ? "Enregistrement impossible" : "Enregistré : " + where, Toast.LENGTH_LONG).show();
+            } });
+            return where;
+        }
 
         @JavascriptInterface
         public void requestNotifications() { ui.post(new Runnable() { @Override public void run() { askNotifPermission(); } }); }
