@@ -10,7 +10,7 @@ android {
     compileSdk 36
     defaultConfig {
         applicationId info.getProperty('applicationId', 'net.peptv.app')
-        minSdk 21  // Android 5.0+: menm aparèy ak ansyen vèsyon yo
+        minSdk 24  // Android 7.0+: Google Play (protection automatique Play) mande SDK 24 minimòm
         targetSdk 36
         versionCode Integer.parseInt(info.getProperty('versionCode', '1'))
         versionName info.getProperty('versionName', '1.0.0')
