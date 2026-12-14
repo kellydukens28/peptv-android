@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PèpTV</string>
+    <string name="base_url">https://example.com</string>
+    <string name="start_path">/index.php</string>
+    <string name="splash_text">La télé du peuple, en direct</string>
+    <string name="channel_name">Notifications PèpTV</string>
+    <string name="realtime_text">Notifications en temps réel actives</string>
+    <string name="offline_text">Pas de connexion Internet. Vérifiez votre connexion et réessayez.</string>
+    <string name="retry">Réessayer</string>
+    <color name="splash_bg">#070B16</color>
+    <color name="splash_text">#FFFFFF</color>
+    <color name="brand">#070B16</color>
+    <color name="notif_color">#E30613</color>
+    <integer name="splash_ms">1500</integer>
+</resources>

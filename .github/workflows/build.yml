@@ -1,0 +1,98 @@
+name: Build PepTV APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: "ID build la nan admin PèpTV"
+        required: true
+      server:
+        description: "Adrès site PèpTV"
+        required: true
+      token:
+        description: "Token build (sèlman si sekrè a pa mete)"
+        required: false
+        default: ""
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      ZC_SERVER: ${{ github.event.inputs.server }}
+      ZC_BUILD_ID: ${{ github.event.inputs.build_id }}
+      ZC_BUILD_TOKEN: ${{ secrets.ZC_BUILD_TOKEN != '' && secrets.ZC_BUILD_TOKEN || github.event.inputs.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Kache token an nan jounal yo
+        id: mask
+        run: |
+          if [ -n "$ZC_BUILD_TOKEN" ]; then echo "::add-mask::$ZC_BUILD_TOKEN"; fi
+
+      - name: Telechaje kòd la
+        id: checkout
+        uses: actions/checkout@v5
+
+      - name: Enstale Java 17
+        id: java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Enstale Python
+        id: python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Tcheke Android SDK
+        id: sdkcheck
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -n "$SDK" ] && [ -d "$SDK" ]; then echo "has=1" >> "$GITHUB_OUTPUT"; echo "SDK: $SDK"; else echo "has=0" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Enstale Android SDK (si l manke)
+        id: sdk
+        if: steps.sdkcheck.outputs.has != '1'
+        uses: android-actions/setup-android@v3
+
+      - name: Enstale Gradle 8.11.1
+        id: gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Prepare resous ak kle siyati
+        id: prepare
+        run: |
+          set -o pipefail
+          python -m pip install --quiet requests pillow 2>&1 | tee pip.log
+          cd tools && python prepare.py 2>&1 | tee ../prep.log
+
+      - name: Konpile APK siyen
+        id: build
+        run: |
+          set -o pipefail
+          gradle :app:assembleRelease :app:bundleRelease --no-daemon --console=plain --stacktrace 2>&1 | tee build.log
+          echo "Fichye yo:"; find app/build/outputs \( -name '*.apk' -o -name '*.aab' -o -name 'mapping.txt' \) -print || true
+
+      - name: Voye APK la sou sèvè a
+        id: upload
+        run: |
+          set -o pipefail
+          python tools/upload.py 2>&1 | tee upload.log
+
+      - name: Rapò erè a (admin + Annotations)
+        if: failure()
+        env:
+          ZC_STEPS: ${{ toJSON(steps) }}
+        run: |
+          python -m pip install --quiet requests || pip install --quiet requests || true
+          python tools/upload.py fail || python3 tools/upload.py fail

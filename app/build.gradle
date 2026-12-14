@@ -1,0 +1,51 @@
+plugins { id 'com.android.application' }
+
+// Enfòmasyon build yo soti nan app/build-info.properties (kreye pa tools/prepare.py apati admin PèpTV la).
+def info = new Properties()
+def infoFile = file('build-info.properties')
+if (infoFile.exists()) infoFile.withInputStream { info.load(it) }
+
+android {
+    namespace 'com.peptv.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId info.getProperty('applicationId', 'net.peptv.app')
+        minSdk 21  // Android 5.0+: menm aparèy ak ansyen vèsyon yo
+        targetSdk 36
+        versionCode Integer.parseInt(info.getProperty('versionCode', '1'))
+        versionName info.getProperty('versionName', '1.0.0')
+    }
+    signingConfigs {
+        release {
+            def ks = System.getenv('KS_PATH')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KS_PASS')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // R8: app la pi piti epi Google Play resevwa fichye mapping.txt la (désobscurcissement)
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (System.getenv('KS_PATH')) signingConfig signingConfigs.release
+        }
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Push OneSignal (activé à distance depuis l'admin : sans App ID, rien n'est initialisé)
+    implementation 'com.onesignal:OneSignal:[5.1.6, 5.99.99]'
+}
